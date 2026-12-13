@@ -7,6 +7,11 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+## 26.12.0 - 2026-12-13
+
+- The mask and filter of the configuration string, CanalSetFilter and
+  CanalSetMask now filter received frames; before they did nothing
+- Calendar version (year.month.patch), reported by CanalGetDllVersion
 - Built with CMake instead of autotools. The vscp submodule is gone: CMake
   downloads the same vscp commit (d75d4f5c6) with FetchContent, checked
   against its SHA256. `cpack -G DEB` replaces `build_debian_package.sh`.

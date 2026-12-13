@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(vscpl1drv-socketcan
-        VERSION 1.1.2
+        VERSION 26.12.0
         DESCRIPTION "VSCP Level I (CANAL) driver for SocketCAN"
         LANGUAGES C CXX)
 
