@@ -12,8 +12,8 @@ interface[;mask;filter]
 | Part | Description |
 | :--- | :---------- |
 | `interface` | The SocketCAN network interface, for example `can0`, `can1` or `vcan0`. |
-| `mask` | Read, but not used by the current driver (see below). Decimal or hex with `0x`. |
-| `filter` | Read, but not used by the current driver. |
+| `mask` | 32-bit mask, decimal or hex with `0x`. Default 0: all frames are received (see below). |
+| `filter` | 32-bit filter, decimal or hex with `0x`. Default 0. |
 
 ## Flags
 
@@ -41,10 +41,17 @@ sudo ip link set vcan0 up
 
 ## Filter and mask
 
-In the current version the mask and filter of the configuration string, and
-`CanalSetFilter` / `CanalSetMask`, are accepted but do nothing: all frames
-are received. Filter in the host instead (the VSCP daemon and VSCP Works both
-can).
+A frame is received when `((id XOR filter) AND mask) == 0`, where `id` is the
+CAN id with bit 31 set for an extended frame and bit 30 set for a remote
+(RTR) frame. A mask bit set to 1 means that bit must match the filter; a
+mask of 0 receives everything. The driver filters the frames itself, after
+they are read from the socket.
+
+The mask and filter of the configuration string are the starting values.
+`CanalSetFilter` and `CanalSetMask` change them while the interface is open.
+
+Example: `can0;0xC00007FF;0x80000123` receives only extended data frames
+with id 0x123.
 
 ## Use it in the VSCP daemon
 

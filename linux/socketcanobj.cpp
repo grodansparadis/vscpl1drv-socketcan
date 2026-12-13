@@ -69,6 +69,8 @@ CSocketcanObj::CSocketcanObj()
 {
     m_bDebug     = false;
     m_bOpen      = false;
+    m_filter     = 0;
+    m_mask       = 0;
 
     pthread_mutex_init(&m_socketcanRcvMutex, NULL);
     pthread_mutex_init(&m_socketcanSndMutex, NULL);
@@ -169,8 +171,12 @@ CSocketcanObj::open(const char* pDevice, unsigned long flags)
     }
 
     if (m_bDebug) {
-        syslog(LOG_DEBUG, "CSocketcanObj: mask = %lX", nFilter);
+        syslog(LOG_DEBUG, "CSocketcanObj: filter = %lX", nFilter);
     }
+
+    // The start values of the filter (CanalSetFilter / CanalSetMask change them)
+    m_filter = nFilter;
+    m_mask   = nMask;
 
     //----------------------------------------------------------------------
     //
@@ -475,6 +481,8 @@ CSocketcanObj::readMsgBlocking(canalMsg* pMsg, uint32_t timeout)
 int
 CSocketcanObj::setFilter(unsigned long filter, unsigned long mask)
 {
+    m_filter = filter;
+    m_mask   = mask;
     return CANAL_ERROR_SUCCESS;
 }
 
@@ -485,6 +493,7 @@ CSocketcanObj::setFilter(unsigned long filter, unsigned long mask)
 int
 CSocketcanObj::setFilter(unsigned long filter)
 {
+    m_filter = filter;
     return CANAL_ERROR_SUCCESS;
 }
 
@@ -495,7 +504,34 @@ CSocketcanObj::setFilter(unsigned long filter)
 int
 CSocketcanObj::setMask(unsigned long mask)
 {
+    m_mask = mask;
     return CANAL_ERROR_SUCCESS;
+}
+
+//------------------------------------------------------------------------------
+//	doFilter
+//------------------------------------------------------------------------------
+
+bool
+CSocketcanObj::doFilter(PCANALMSG pcanalMsg)
+{
+    const unsigned long mask = m_mask;
+    if (!mask) {
+        return true; // Everything passes
+    }
+
+    unsigned long msgid;
+    if (pcanalMsg->flags & CANAL_IDFLAG_EXTENDED) {
+        msgid = (pcanalMsg->id & 0x1fffffff) | 0x80000000; // Bit 31: extended
+    }
+    else {
+        msgid = pcanalMsg->id & 0x000007ff;
+    }
+    if (pcanalMsg->flags & CANAL_IDFLAG_RTR) {
+        msgid |= 0x40000000; // Bit 30: RTR
+    }
+
+    return !((m_filter ^ msgid) & mask);
 }
 
 //------------------------------------------------------------------------------
@@ -642,6 +678,13 @@ workThread(void* pObject)
                         pMsg->sizeData = frame.can_dlc;
                         memcpy(pMsg->data, frame.data, frame.can_dlc);
 
+                        // Not wanted?
+                        if (!psocketcanobj->doFilter(pMsg)) {
+                            delete pNode;
+                            delete pMsg;
+                        }
+                        else {
+
                         LOCK_MUTEX(psocketcanobj->m_socketcanRcvMutex);
                         dll_addNode(&psocketcanobj->m_socketcanobj.m_rcvList,
                                     pNode);
@@ -655,6 +698,7 @@ workThread(void* pObject)
                           pMsg->sizeData;
                         psocketcanobj->m_socketcanobj.m_stat.cntReceiveFrames +=
                           1;
+                        } // filter
                     }
                     else {
                         delete pMsg;

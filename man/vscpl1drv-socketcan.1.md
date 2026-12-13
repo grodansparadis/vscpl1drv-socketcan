@@ -24,14 +24,14 @@ interface[;mask;filter]
 Typically _"any"_ or something like _"vcan0"_, _"can0"_, _"can1"_, _"can2"_
 
 ### mask
-is the mask for the adapter.
+is a 32-bit mask, decimal or hexadecimal with 0x. A frame is received when ((id XOR filter) AND mask) is 0, where id has bit 31 set for an extended frame and bit 30 set for a remote frame. The default 0 receives all frames.
 
 ### filter
-is the filter for the adapter. 
+is a 32-bit filter, decimal or hexadecimal with 0x. CanalSetFilter and CanalSetMask change the filter and mask while the interface is open.
 
 ## Flags
 
-Not used, set to 0.
+Bit 31 (0x80000000) turns on debug messages to syslog. The other bits are not used.
 
 
 # SEE ALSO

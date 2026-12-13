@@ -30,6 +30,7 @@
 #endif // _MSC_VER > 1000
 
 #define _POSIX
+#include <atomic>
 #include "limits.h"
 #include "stdlib.h"
 #include "syslog.h"
@@ -158,6 +159,12 @@ class CSocketcanObj {
     int setMask(unsigned long mask);
 
     /*!
+        Check a received frame against the filter and mask
+        @return true if the frame should be received
+     */
+    bool doFilter(PCANALMSG pcanalMsg);
+
+    /*!
         Get statistics
      */
     int getStatistics(PCANALSTATISTICS& pCanalStatistics);
@@ -174,6 +181,11 @@ class CSocketcanObj {
 
     // Debug flag
     bool m_bDebug;
+
+    // Filter and mask (CanalSetFilter / CanalSetMask, or the configuration
+    // string). Bit 31 is set for extended ids and bit 30 for RTR frames.
+    std::atomic<unsigned long> m_filter;
+    std::atomic<unsigned long> m_mask;
 
     // Flag for open connection
     bool m_bOpen;
