@@ -20,12 +20,9 @@ vscpl1drv-socketcan.so
 
 ## Install location
 
-### Linux
-
 From version 14.0.0 the driver is installed in */var/lib/vscp/drivers/level1*
 
-### Windows
-From version 14.0.0 the driver is installed in */program files/vscpd/drivers/level1*
+SocketCAN is part of the Linux kernel, so this driver is for Linux only.
 
 ## Configuration string
 
@@ -101,9 +98,6 @@ to the file
 ```
 
 replace **eoan** with the os-release you have installed and **debian** to *debian*, *ubuntu* or *raspian*
-
-## Install the driver on Windows
-Install using the binary install file in the release section.
 
 ## How to build the driver on Linux
 

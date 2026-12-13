@@ -1,5 +1,4 @@
-// can232drv.h : main header file for the can232drv.dll
-// Linux version
+// vscpl1drv-socketcan.h : main header file for the SocketCAN CANAL driver
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License

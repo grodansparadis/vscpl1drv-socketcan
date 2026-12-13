@@ -24,6 +24,8 @@ CAN connection.
 | `linux/vscpl1drv-socketcan.cpp` | The exported CANAL functions. |
 | `linux/socketcanobj.cpp` | The driver object: opens the interface, reads and writes frames. |
 | `man/vscpl1drv-socketcan.1.md` | The man page. |
+| `CMakeLists.txt` | The build. |
+| `cmake/dependencies.cmake` | The pinned vscp sources, fetched with FetchContent. |
 
 
 Copyright (C) 2000-2026 Ake Hedman, Grodans Paradis AB. MIT license.
