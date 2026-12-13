@@ -1,5 +1,18 @@
 # Build and install
 
+## Quick start
+
+In a checkout of the repository, build it with:
+
+```bash
+cmake -S . -B build && cmake --build build
+```
+
+The driver is then `build/vscpl1drv-socketcan.so`. The steps below give the
+details.
+
+## Step by step
+
 The driver is built with CMake on Linux. The VSCP sources it needs are
 downloaded when the build is configured: a pinned vscp commit, checked
 against its SHA256 (see `cmake/dependencies.cmake`).

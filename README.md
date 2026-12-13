@@ -101,6 +101,14 @@ replace **eoan** with the os-release you have installed and **debian** to *debia
 
 ## How to build the driver on Linux
 
+In a checkout of the repository:
+
+```bash
+cmake -S . -B build && cmake --build build
+```
+
+From scratch:
+
 ```bash
 sudo apt install build-essential cmake git
 git clone https://github.com/grodansparadis/vscpl1drv-socketcan.git
