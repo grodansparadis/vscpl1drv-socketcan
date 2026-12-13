@@ -1,0 +1,44 @@
+name: Linux CI
+
+on:
+  push:
+    branches: [ main, master, develop ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Configure CMake
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel "$(nproc)"
+
+      - name: Install
+        run: DESTDIR="${{ github.workspace }}/stage" cmake --install build
+
+      - name: Check the driver exports the CANAL API
+        run: |
+          so=stage/var/lib/vscp/drivers/level1/vscpl1drv-socketcan.so
+          for f in CanalOpen CanalClose CanalSend CanalReceive CanalSetFilter CanalSetMask; do
+            nm -D --defined-only "$so" | grep -qw "$f" || { echo "missing $f"; exit 1; }
+          done
+
+      - name: Debian package
+        working-directory: build
+        run: cpack -G DEB
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: vscpl1drv-socketcan-linux
+          path: build/*.deb
+          retention-days: 30

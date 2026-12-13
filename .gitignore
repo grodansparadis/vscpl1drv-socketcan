@@ -36,3 +36,6 @@ config.status
 
 # Codacy tooling
 .codacy/
+
+# CMake build folder
+build/

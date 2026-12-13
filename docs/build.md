@@ -1,20 +1,29 @@
 # Build and install
 
-The driver is built with GNU autotools on Linux. The VSCP sources come from
-the `vscp` git submodule.
+The driver is built with CMake on Linux. The VSCP sources it needs are
+downloaded when the build is configured: a pinned vscp commit, checked
+against its SHA256 (see `cmake/dependencies.cmake`).
 
 ```bash
-sudo apt install build-essential git
-git clone --recurse-submodules https://github.com/grodansparadis/vscpl1drv-socketcan.git
+sudo apt install build-essential cmake git
+git clone https://github.com/grodansparadis/vscpl1drv-socketcan.git
 cd vscpl1drv-socketcan
-./configure
-make
-sudo make install
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+sudo cmake --install build
 ```
 
-`./configure --enable-debug` makes a debug build. The driver is installed in
+`-DCMAKE_BUILD_TYPE=Debug` makes a debug build. The driver is installed in
 `/var/lib/vscp/drivers/level1`, where the VSCP daemon looks for Level I
 drivers.
 
-`build_debian_package.sh` makes a Debian package. Packages of earlier versions
-are in the [release section](https://github.com/grodansparadis/vscpl1drv-socketcan/releases).
+`cpack -G DEB` in the `build` folder makes a Debian package. Packages of
+earlier versions are in the [release section](https://github.com/grodansparadis/vscpl1drv-socketcan/releases).
+
+## Use a local vscp checkout
+
+To build against your own vscp sources instead of the download:
+
+```bash
+cmake -S . -B build -DFETCHCONTENT_SOURCE_DIR_TP_VSCP=/path/to/vscp
+```

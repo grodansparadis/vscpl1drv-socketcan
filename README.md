@@ -77,15 +77,7 @@ Install Debian package
 
 using the latest version from the repositories [release section](https://github.com/grodansparadis/vscpl1drv-socketcan/releases).
 
-or
-
-```
-./configure
-./make
-sudo make install
-```
-
-use the switch **--enable-debug** if you want a debug build.
+or build it from source, see below.
 
 ## Install the driver on Linux using vscp private repository
 
@@ -116,22 +108,20 @@ Install using the binary install file in the release section.
 ## How to build the driver on Linux
 
 ```bash
+sudo apt install build-essential cmake git
 git clone https://github.com/grodansparadis/vscpl1drv-socketcan.git
 cd vscpl1drv-socketcan
-git submodule update --init
-./configure
-make
-make install
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+sudo cmake --install build
 ```
 
-Default install folder is **/var/lib/vscp/drivers/level1**
+CMake downloads the VSCP sources it needs when it configures the build (a
+pinned vscp commit, see `cmake/dependencies.cmake`); there is no git submodule
+any more. Use `-DCMAKE_BUILD_TYPE=Debug` for a debug build.
 
-You need *build-essentials* and *git* installed on your system.
-
-```bash
-sudo apt update && sudo apt -y upgrade
-sudo apt install build-essential git
-```
+Default install folder is **/var/lib/vscp/drivers/level1**. `cpack -G DEB` in
+the `build` folder makes a Debian package.
 
 ---
 

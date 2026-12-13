@@ -43,7 +43,7 @@
 #include <linux/can/raw.h>
 
 #include "socketcanobj.h"
-#include <canal_macro.h>
+#include <canal-macro.h>
 #include <ctype.h>
 #include <libgen.h>
 #include <net/if.h>

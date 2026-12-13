@@ -7,6 +7,10 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- Built with CMake instead of autotools. The vscp submodule is gone: CMake
+  downloads the same vscp commit (d75d4f5c6) with FetchContent, checked
+  against its SHA256. `cpack -G DEB` replaces `build_debian_package.sh`.
+- Includes `canal-macro.h`, the name the header has had in vscp since 2024
 - The vscp submodule (vscp) points to the latest vscp master (d75d4f5c6)
 - Updated copyright year (19604e5)
 - Version information removed from driver dll (3d9bfe5)

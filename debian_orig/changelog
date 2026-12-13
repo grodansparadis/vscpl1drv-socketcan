@@ -1,5 +1,0 @@
-vscpl1drv-socketcan (%MAJOR-VERSION.%MINOR-VERSION.%RELEASE-VERSION-%RELEASE-DEBIAN) stable; urgency=medium
-
-  * Initial release
-
- -- Ake Hedman <akhe@grodansparadis.com>  %DATENOW

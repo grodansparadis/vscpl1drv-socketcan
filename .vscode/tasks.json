@@ -2,70 +2,25 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "taskName": "build vscpl1drv-socketcan",
+            "label": "build vscpl1drv-socketcan",
             "type": "shell",
-            "command": "rm -rf dest; make",
-            "args": [],
-            "group": {
-                "kind": "build",
-                "isDefault": false
-            },
-            "problemMatcher": "$gcc"
+            "command": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --parallel",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": ["$gcc"]
         },
         {
-            "taskName": "build test",
+            "label": "clean & build vscpl1drv-socketcan",
             "type": "shell",
-            "command": "rm -rf dest; make test",
-            "args": [],
-            "group": {
-                "kind": "build",
-                "isDefault": false
-            },
-            "problemMatcher": "$gcc"
+            "command": "rm -rf build && cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --parallel",
+            "group": "build",
+            "problemMatcher": ["$gcc"]
         },
         {
-            "taskName": "clean & build vscpl1drv-socketcan",
+            "label": "build Debian package",
             "type": "shell",
-            "command": "rm -rf dest; make clean; make",
-            "args": [],
-            "group": {
-                "kind": "build",
-                "isDefault": false
-            },
-            "problemMatcher": {
-                "owner": "cpp",
-                "fileLocation": ["relative", "${workspaceFolder}"],
-                "pattern": {
-                  "regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
-                  "file": 1,
-                  "line": 2,
-                  "column": 3,
-                  "severity": 4,
-                  "message": 5
-                }
-              }
-        },
-        {
-            "taskName": "build debian package",
-            "type": "shell",
-            "command": "./build_debian_package.sh",
-            "args": [],
-            "group": {
-                "kind": "build",
-                "isDefault": false
-            },
-            "problemMatcher": "$gcc"
-        },
-        {
-            "taskName": "build ubuntu trusty",
-            "type": "shell",
-            "command": "cd dist;sudo OS=ubuntu DIST=trusty ARCH=amd64 pbuilder build *.dsc",
-            "args": [],
-            "group": {
-                "kind": "build",
-                "isDefault": false
-            },
-            "problemMatcher": "$gcc"
-        },
+            "command": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel && cd build && cpack -G DEB",
+            "group": "build",
+            "problemMatcher": []
+        }
     ]
 }
